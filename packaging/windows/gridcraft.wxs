@@ -24,8 +24,8 @@
     <Property Id="SAVEDDESKTOPSHORTCUT" Secure="yes">
       </Property>
     <SetProperty Id="DESKTOPSHORTCUT" Action="LoadDesktopShortcutPreference" Value="1" After="CraftLoadOption1U" Sequence="first" Condition="NOT DESKTOPSHORTCUT AND SAVEDDESKTOPSHORTCUT = &quot;1&quot;" />
-    <SetProperty Id="DESKTOPSHORTCUT" Action="DefaultDesktopShortcut" Value="0" After="LoadDesktopShortcutPreference" Sequence="first" Condition="NOT DESKTOPSHORTCUT" />
-    <SetProperty Id="DesktopShortcutChoice" Value="1" After="DefaultDesktopShortcut" Sequence="ui" Condition="DESKTOPSHORTCUT = &quot;1&quot;" />
+    <SetProperty Id="DESKTOPSHORTCUT" Action="DefaultDesktopShortcut" Value="1" After="LoadDesktopShortcutPreference" Sequence="first" Condition="NOT DESKTOPSHORTCUT" />
+    <SetProperty Id="DesktopShortcutChoice" Value="1" After="DefaultDesktopShortcut" Sequence="ui" Condition="NOT DESKTOPSHORTCUT OR DESKTOPSHORTCUT = &quot;1&quot;" />
 
     <Property Id="DefaultUIFont" Value="GridcraftUIFont" />
     <Property Id="ErrorDialog" Value="GridcraftErrorDlg" />
@@ -140,6 +140,7 @@
       <ComponentGroupRef Id="CraftFontLicences" />
       <?endif?>
       <ComponentGroupRef Id="GridcraftFiles" />
+      <ComponentGroupRef Id="Shortcuts" />
     </Feature>
   <Property Id="CRAFT_OPTION_1_M" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_MSearch" Root="HKLM" Key="Software\BinaExcel\Installer" Name="DesktopShortcut" Type="raw" />
     </Property><SetProperty Id="SAVEDDESKTOPSHORTCUT" Action="CraftLoadOption1M" Value="[CRAFT_OPTION_1_M]" After="LaunchConditions" Sequence="both" Condition="ALLUSERS = 1" /><Property Id="CRAFT_OPTION_1_U" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_USearch" Root="HKCU" Key="Software\BinaExcel\Installer" Name="DesktopShortcut" Type="raw" />
@@ -153,9 +154,7 @@
     <?endif?>
     <ComponentGroup Id="GridcraftFiles" Directory="INSTALLFOLDER">
       <Component Id="GridcraftApp" Guid="0507D4B6-12FF-4882-84E1-59083E74A4EB">
-        <File Id="GridcraftExe" Source="$(var.BinDir)\gridcraft.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Bina Excel" Description="Bina Excel spreadsheet" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="GridcraftIcon.ico" IconIndex="0" />
-        </File>
+        <File Id="GridcraftExe" Source="$(var.BinDir)\gridcraft.exe" KeyPath="yes" />
 
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\gridcraft.exe" Value="[#GridcraftExe]" Type="string" />
 
@@ -198,10 +197,20 @@
       <Component Id="DesktopShortcutPreference">
         <RegistryValue Root="HKMU" Key="Software\BinaExcel\Installer" Name="DesktopShortcut" Value="[DESKTOPSHORTCUT]" Type="string" KeyPath="yes" />
       </Component>
-      <Component Id="DesktopShortcutComponent" Directory="DesktopFolder" Condition="DESKTOPSHORTCUT = &quot;1&quot;">
-        <Shortcut Id="DesktopShortcut" Name="Bina Excel" Description="Bina Excel spreadsheet" Target="[#GridcraftExe]" WorkingDirectory="INSTALLFOLDER" Icon="GridcraftIcon.ico" IconIndex="0" />
-        <!-- HKMU resolves to HKLM for this per-machine package, so another account can
-             uninstall the marker too. MSI root -1 also satisfies ICE43 for this shortcut. -->
+    </ComponentGroup>
+
+    <ComponentGroup Id="Shortcuts">
+      <Component Id="StartMenuShortcutComponent" Directory="ProgramMenuFolder" Guid="D2A012B5-1A9E-4B33-A5C2-D07E4742F7BC">
+        <Shortcut Id="StartMenuShortcut" Name="Bina Excel" Description="Bina Excel spreadsheet" Target="[#GridcraftExe]" WorkingDirectory="INSTALLFOLDER" Icon="GridcraftIcon.ico" IconIndex="0">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="BinaExcel" />
+        </Shortcut>
+        <RegistryValue Root="HKMU" Key="Software\BinaExcel\Installer" Name="StartMenuShortcutComponent" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
+
+      <Component Id="DesktopShortcutComponent" Directory="DesktopFolder" Guid="D64878A1-464A-4A7B-983F-311689254C21" Condition="NOT DESKTOPSHORTCUT OR DESKTOPSHORTCUT = &quot;1&quot;">
+        <Shortcut Id="DesktopShortcut" Name="Bina Excel" Description="Bina Excel spreadsheet" Target="[#GridcraftExe]" WorkingDirectory="INSTALLFOLDER" Icon="GridcraftIcon.ico" IconIndex="0">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="BinaExcel" />
+        </Shortcut>
         <RegistryValue Root="HKMU" Key="Software\BinaExcel\Installer" Name="DesktopShortcutComponent" Value="1" Type="integer" KeyPath="yes" />
       </Component>
     </ComponentGroup>
