@@ -10,8 +10,14 @@
 /// prompt shows both, and an AppImage's menu entry gets the icon.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
+    id: "bina-excel",
+    name: "Bina Excel",
+    repo: "RADITZZ934/bina-excel",
+    developer: "PT BRAM INNOVATION NETWORK & ACCESS",
+    former_ids: &[],
+    former_names: &[],
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.gridcraft.png")),
-    accent: Some([0x1f, 0x9d, 0x55]),
+    accent: Some([0xFF, 0x1E, 0x56]),
     ..craft_update::suite::GRIDCRAFT
 };
 
